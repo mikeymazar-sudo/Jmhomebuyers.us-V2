@@ -14,9 +14,17 @@ const Navbar = () => {
         </button>
 
         <div className="flex items-center gap-4">
-          <a href="tel:+15551234567" className="hidden sm:flex items-center gap-2 text-sm text-secondary-foreground/70 hover:text-primary transition-colors">
+          <a
+            href="tel:+19547155668"
+            onClick={() => {
+              if (typeof window.fbq === "function") {
+                window.fbq("track", "Contact");
+              }
+            }}
+            className="hidden sm:flex items-center gap-2 text-sm text-secondary-foreground/70 hover:text-primary transition-colors"
+          >
             <Phone className="w-4 h-4" />
-            (555) 123-4567
+            (954) 715-5668
           </a>
           <Button
             onClick={scrollToTop}

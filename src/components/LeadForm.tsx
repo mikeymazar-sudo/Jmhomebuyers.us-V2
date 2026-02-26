@@ -15,6 +15,14 @@ const LeadForm = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
+    // Fire Meta Pixel Lead event
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "Lead", {
+        content_name: "Cash Offer Form",
+        content_category: "Home Sale Lead",
+      });
+    }
+
     // Simulate submission
     setTimeout(() => {
       toast({
