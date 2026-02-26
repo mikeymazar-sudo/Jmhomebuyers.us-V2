@@ -11,7 +11,7 @@ const LeadForm = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     
@@ -23,15 +23,35 @@ const LeadForm = () => {
       });
     }
 
-    // Simulate submission
-    setTimeout(() => {
+    try {
+      const response = await fetch(
+        "https://vrwdrchiaanttwjwncmp.supabase.co/functions/v1/capture-lead",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to submit");
+      }
+
       toast({
         title: "We received your info!",
         description: "A team member will reach out within 24 hours with your cash offer.",
       });
       setFormData({ name: "", phone: "", address: "" });
+    } catch (error) {
+      console.error("Form submission error:", error);
+      toast({
+        title: "Something went wrong",
+        description: "Please try again or call us directly.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   return (
