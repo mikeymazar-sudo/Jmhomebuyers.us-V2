@@ -25,7 +25,7 @@ const LeadForm = () => {
 
     try {
       const response = await fetch(
-        "https://vrwdrchiaanttwjwncmp.supabase.co/functions/v1/capture-lead",
+        "https://vevgcwtruyvdjlcvnuhu.supabase.co/functions/v1/capture-lead",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
