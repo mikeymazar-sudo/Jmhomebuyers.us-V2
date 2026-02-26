@@ -27,7 +27,7 @@ const LeadForm = () => {
   };
 
   return (
-    <div className="bg-card rounded-2xl p-8 shadow-card border border-border">
+    <div className="bg-card rounded-2xl p-5 sm:p-8 shadow-card border border-border">
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-card-foreground">
           Get Your <span className="text-gradient">Cash Offer</span>
@@ -64,7 +64,7 @@ const LeadForm = () => {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-14 text-lg font-bold bg-cta border-0 text-primary-foreground hover:opacity-90 transition-all animate-pulse-glow rounded-xl"
+          className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold bg-cta border-0 text-primary-foreground hover:opacity-90 transition-all animate-pulse-glow rounded-xl"
         >
           {isSubmitting ? "Sending..." : "Get My Cash Offer →"}
         </Button>
