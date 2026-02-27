@@ -1,9 +1,14 @@
-import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const Navbar = () => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const trackContact = () => {
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "Contact");
+    }
   };
 
   return (
@@ -13,25 +18,24 @@ const Navbar = () => {
           JM<span className="text-gradient">homebuyers</span>
         </button>
 
-        <div className="flex items-center gap-4">
-          <a
-            href="tel:+19547155668"
-            onClick={() => {
-              if (typeof window.fbq === "function") {
-                window.fbq("track", "Contact");
-              }
-            }}
-            className="hidden sm:flex items-center gap-2 text-sm text-secondary-foreground/70 hover:text-primary transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            (954) 715-5668
-          </a>
+        <div className="flex items-center gap-3">
           <Button
-            onClick={scrollToTop}
-            className="bg-cta border-0 text-primary-foreground font-semibold hover:opacity-90 transition-all"
+            asChild
             size="sm"
+            className="bg-cta border-0 text-primary-foreground font-semibold hover:opacity-90 transition-all"
           >
-            Get Cash Offer
+            <a href="tel:+19547155668" onClick={trackContact}>
+              📞 Call
+            </a>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            className="bg-cta border-0 text-primary-foreground font-semibold hover:opacity-90 transition-all"
+          >
+            <a href="sms:+19547155668" onClick={trackContact}>
+              💬 Text
+            </a>
           </Button>
         </div>
       </div>
