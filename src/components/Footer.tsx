@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const Footer = () => {
   return (
     <footer className="bg-secondary py-10">
@@ -9,9 +11,9 @@ const Footer = () => {
         <div className="flex justify-center gap-6 text-secondary-foreground/50 text-sm">
           <span>© {new Date().getFullYear()} JMhomebuyers</span>
           <span>•</span>
-          <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
+          <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
           <span>•</span>
-          <a href="#" className="hover:text-primary transition-colors">Terms</a>
+          <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
         </div>
       </div>
     </footer>
