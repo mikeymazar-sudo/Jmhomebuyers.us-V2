@@ -24,7 +24,7 @@ const Navbar = () => {
             size="sm"
             className="bg-cta border-0 text-primary-foreground font-semibold hover:opacity-90 transition-all"
           >
-            <a href="tel:+19547155668" onClick={trackContact}>
+            <a href="tel:+19547155668" onClick={trackContact} aria-label="Call us">
               📞 Call
             </a>
           </Button>
@@ -33,7 +33,7 @@ const Navbar = () => {
             size="sm"
             className="bg-cta border-0 text-primary-foreground font-semibold hover:opacity-90 transition-all"
           >
-            <a href="sms:+19547155668" onClick={trackContact}>
+            <a href="sms:+19547155668" onClick={trackContact} aria-label="Text us">
               💬 Text
             </a>
           </Button>

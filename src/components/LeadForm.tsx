@@ -168,7 +168,6 @@ const LeadForm = () => {
       setTouched({ name: false, phone: false, address: false });
       setAddressVerified(false);
     } catch (error) {
-      console.error("Form submission error:", error);
       toast({
         title: "Something went wrong",
         description: "Please try again or call us directly.",
@@ -267,7 +266,7 @@ const LeadForm = () => {
         </Button>
 
         <p className="text-xs text-muted-foreground text-center pt-1">
-          \ud83d\udd12 Your information is 100% secure and will never be shared.
+          🔒 Your information is 100% secure and will never be shared.
         </p>
       </form>
     </div>
