@@ -16,19 +16,19 @@ const formatPhone = (value: string): string => {
 const getDigits = (value: string): string => value.replace(/\D/g, "");
 
 // Validate address has at least a street number, street name, and city
+// Works with or without commas: "123 Main St Dallas" or "123 Main St, Dallas, TX"
 const isFullAddress = (address: string): boolean => {
   const trimmed = address.trim();
-  // Must have a comma (separating street from city)
-  if (!trimmed.includes(",")) return false;
-  const parts = trimmed.split(",").map((p) => p.trim());
-  // Street part: needs at least a number and a word (e.g. "123 Main St")
-  const street = parts[0];
-  const hasStreetNumber = /\d/.test(street);
-  const hasStreetName = /[a-zA-Z]{2,}/.test(street);
-  // City part: at least 2 letters
-  const city = parts[1] || "";
-  const hasCity = /[a-zA-Z]{2,}/.test(city);
-  return hasStreetNumber && hasStreetName && hasCity;
+  // Split on commas or spaces to get all meaningful words
+  const words = trimmed.split(/[\s,]+/).filter((w) => w.length > 0);
+  // Need at least 4 words (e.g. "123 Main St Dallas")
+  if (words.length < 4) return false;
+  // Must have a street number (at least one digit)
+  const hasStreetNumber = /\d/.test(trimmed);
+  // Must have at least 2 separate letter-words (street name + city)
+  const letterWords = words.filter((w) => /^[a-zA-Z]{2,}$/.test(w));
+  const hasStreetAndCity = letterWords.length >= 2;
+  return hasStreetNumber && hasStreetAndCity;
 };
 
 interface AddressSuggestion {
@@ -50,6 +50,7 @@ const LeadForm = () => {
   });
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [addressVerified, setAddressVerified] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const addressWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -88,6 +89,7 @@ const LeadForm = () => {
 
   const handleAddressSelect = (suggestion: AddressSuggestion) => {
     setFormData((prev) => ({ ...prev, address: suggestion.display_name }));
+    setAddressVerified(true);
     setSuggestions([]);
     setShowSuggestions(false);
     setTouched((prev) => ({ ...prev, address: true }));
@@ -97,7 +99,7 @@ const LeadForm = () => {
   const nameValid = formData.name.trim().length >= 2;
   const phoneDigits = getDigits(formData.phone);
   const phoneValid = phoneDigits.length === 10;
-  const addressValid = isFullAddress(formData.address);
+  const addressValid = addressVerified || isFullAddress(formData.address);
   const allValid = nameValid && phoneValid && addressValid;
 
   // Error messages (only show after field is touched)
@@ -110,7 +112,7 @@ const LeadForm = () => {
   const addressError = touched.address && !addressValid
     ? formData.address.trim().length === 0
       ? "Property address is required"
-      : "Include street number, street name, and city (e.g. 123 Main St, Dallas)"
+      : "Include street number, street name, and city (e.g. 123 Main St Dallas)"
     : "";
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -164,6 +166,7 @@ const LeadForm = () => {
       });
       setFormData({ name: "", phone: "", address: "" });
       setTouched({ name: false, phone: false, address: false });
+      setAddressVerified(false);
     } catch (error) {
       console.error("Form submission error:", error);
       toast({
@@ -227,6 +230,7 @@ const LeadForm = () => {
             value={formData.address}
             onChange={(e) => {
               setFormData({ ...formData, address: e.target.value });
+              setAddressVerified(false);
               fetchSuggestions(e.target.value);
             }}
             onBlur={() => handleBlur("address")}
