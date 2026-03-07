@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
@@ -15,6 +15,27 @@ const formatPhone = (value: string): string => {
 // Extract raw digits from formatted phone
 const getDigits = (value: string): string => value.replace(/\D/g, "");
 
+// Validate address has at least a street number, street name, and city
+const isFullAddress = (address: string): boolean => {
+  const trimmed = address.trim();
+  // Must have a comma (separating street from city)
+  if (!trimmed.includes(",")) return false;
+  const parts = trimmed.split(",").map((p) => p.trim());
+  // Street part: needs at least a number and a word (e.g. "123 Main St")
+  const street = parts[0];
+  const hasStreetNumber = /\d/.test(street);
+  const hasStreetName = /[a-zA-Z]{2,}/.test(street);
+  // City part: at least 2 letters
+  const city = parts[1] || "";
+  const hasCity = /[a-zA-Z]{2,}/.test(city);
+  return hasStreetNumber && hasStreetName && hasCity;
+};
+
+interface AddressSuggestion {
+  display_name: string;
+  place_id: string;
+}
+
 const LeadForm = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -27,12 +48,56 @@ const LeadForm = () => {
     phone: false,
     address: false,
   });
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const addressWrapperRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (addressWrapperRef.current && !addressWrapperRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Fetch address suggestions from Nominatim (OpenStreetMap) — free, no API key
+  const fetchSuggestions = (query: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (query.trim().length < 3) {
+      setSuggestions([]);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`,
+          { headers: { "Accept-Language": "en" } }
+        );
+        const data = await res.json();
+        setSuggestions(data);
+        setShowSuggestions(data.length > 0);
+      } catch {
+        setSuggestions([]);
+      }
+    }, 350);
+  };
+
+  const handleAddressSelect = (suggestion: AddressSuggestion) => {
+    setFormData((prev) => ({ ...prev, address: suggestion.display_name }));
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setTouched((prev) => ({ ...prev, address: true }));
+  };
 
   // Validation logic
   const nameValid = formData.name.trim().length >= 2;
   const phoneDigits = getDigits(formData.phone);
   const phoneValid = phoneDigits.length === 10;
-  const addressValid = formData.address.trim().length >= 5;
+  const addressValid = isFullAddress(formData.address);
   const allValid = nameValid && phoneValid && addressValid;
 
   // Error messages (only show after field is touched)
@@ -45,7 +110,7 @@ const LeadForm = () => {
   const addressError = touched.address && !addressValid
     ? formData.address.trim().length === 0
       ? "Property address is required"
-      : "Please enter a complete address"
+      : "Include street number, street name, and city (e.g. 123 Main St, Dallas)"
     : "";
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,16 +220,35 @@ const LeadForm = () => {
           )}
         </div>
 
-        {/* Address */}
-        <div>
+        {/* Address with autocomplete */}
+        <div ref={addressWrapperRef} className="relative">
           <Input
-            placeholder="Property Address"
+            placeholder="Start typing your property address..."
             value={formData.address}
-            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+            onChange={(e) => {
+              setFormData({ ...formData, address: e.target.value });
+              fetchSuggestions(e.target.value);
+            }}
             onBlur={() => handleBlur("address")}
-            autoComplete="street-address"
+            onFocus={() => {
+              if (suggestions.length > 0) setShowSuggestions(true);
+            }}
+            autoComplete="off"
             className={`h-12 bg-muted/50 border-border ${addressError ? "border-red-500 focus-visible:ring-red-500" : ""}`}
           />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-48 overflow-y-auto">
+              {suggestions.map((s) => (
+                <li
+                  key={s.place_id}
+                  onMouseDown={() => handleAddressSelect(s)}
+                  className="px-3 py-2 text-sm cursor-pointer hover:bg-muted transition-colors border-b border-border last:border-b-0"
+                >
+                  {s.display_name}
+                </li>
+              ))}
+            </ul>
+          )}
           {addressError && (
             <p className="text-red-500 text-xs mt-1">{addressError}</p>
           )}
